@@ -101,6 +101,26 @@ Keep both colours the same in every film.
 - Calm shots hold 4 to 8 seconds (120 to 240 frames). Montage shots about 1 second
   (about 30 frames).
 
+## Sound
+
+- Every sound effect is generated in code, so it is 100% original and safe for YouTube
+  (no Content ID claims, no licences). Never use downloaded, recorded or stock sounds,
+  and never use the `remotion.media` sound effect URLs or meme sounds.
+- The sounds come from `scripts/make-sfx.mjs`, which builds them from sine waves and
+  noise and writes WAV files to `public/sfx/`. To add a new sound, add a new recipe to
+  that script and run `node scripts/make-sfx.mjs`.
+- Current library: `switch` (light switch), `hum` (lamp buzz), `pop` (rep counts, DAY
+  counter), `whoosh` (jumps, fast moves), `thud` (landings), `impact` (big hits with the
+  flash), `drone` (the shadow's signature sound), `tick` (title card letters),
+  `shimmer` (title card underline).
+- Play them with `<Audio>` from `@remotion/media` inside a `<Sequence>` that starts on
+  the exact frame of the action. Every visible action that would make a noise gets one.
+- The shadow always arrives with the `drone`. Background sounds (`hum`, `drone`) stay
+  quiet (volume 0.1 to 0.4) and fade in and out.
+- No sound may clip: after rendering, check the loudest peak stays below about -1 dB.
+  Turn down sounds that overlap (a big hit plus the drone plus a pop).
+- Music, if any, must also be generated in code.
+
 ## Title card
 
 - The last 12 seconds of every film (360 frames).
@@ -117,3 +137,18 @@ Keep both colours the same in every film.
   narrator text, the DAY counter, rep pops, the title card, the letterbox bars.
 - Keep the character and shadow as one shared component each, with props for pose,
   eyebrow angle, mouth shape, scale and item, so every film uses the same design.
+- These already exist: `src/components/theme.ts` (sizes, colours, font, wobble helpers),
+  `Body.tsx`, `Characters.tsx` (Character, Shadow), `Scene.tsx` (Letterbox, Glow, Floor,
+  TableLamp, Narrator, ShadowLine, DayCounter, RepPop, SpeedLines, Flash) and
+  `TitleCard.tsx`. Reuse and extend them instead of redrawing.
+- `src/films/test/TestFilm.tsx` is a 10-second example of all the rules working together.
+  Its title card is shortened to 3.5 seconds because it is a test; real films use 12.
+
+## Rendering
+
+- Render with `npx remotion render <CompositionId> out/<name>.mp4`. Videos go in `out/`,
+  which is not saved to Git.
+- In cloud sessions, Remotion cannot download its own browser (the network blocks
+  `remotion.media`). Add `--browser-executable=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`
+  (the folder name may change; look in `/opt/pw-browsers/`). On your own computer, leave
+  it out.
