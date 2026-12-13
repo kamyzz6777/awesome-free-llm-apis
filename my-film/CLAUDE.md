@@ -13,7 +13,8 @@ film made with it. When in doubt, match them.
 - 1920x1080, 30 fps. Length 2 to 3 minutes (3600 to 5400 frames).
 - Thin black letterbox bars top and bottom: 60 px each, pure `#000000`, drawn above
   everything else on every frame, the title card included.
-- No voiceover, no dialogue audio. Sound effects (and music, if any) are made in code.
+- A narrated voiceover tells the story (see Voiceover below). Sound effects (and music, if
+  any) are made in code.
 - Everything is drawn in code in Remotion (SVG, divs, canvas). No AI video, no stock
   footage, no photos, no pre-made art.
 
@@ -143,6 +144,24 @@ none is required.
 - Background sounds (`hum`, `drone`) stay quiet (volume 0.1 to 0.4) and fade in and out.
 - No clipping: after rendering, check the loudest peak stays below about -1 dB, and turn
   down sounds that overlap.
+
+## Voiceover
+
+- Every film has a full narration: a calm storyteller voice that tells the story in short,
+  simple sentences, plus a darker voice for the shadow's lines. The pictures still carry
+  the story; the narration adds feeling, never describes every action.
+- Voices are made with Kokoro, a free open-source text-to-speech model (Apache 2.0, safe for
+  YouTube), by `scripts/make-voice.py`. Narrator: `am_michael`. Shadow: `am_onyx`, spoken
+  faster, then lowered in pitch and given a faint echo. Keep these voices in every film.
+- The script lives in `src/films/<film>/voiceover.json`: each line has an id, who speaks,
+  the start frame and the text. Run `.venv-tts/bin/python scripts/make-voice.py <film>`
+  (setup steps are at the top of the script). It writes `public/voice/<film>/` and the line
+  lengths, and warns when a line runs into the next one: fix every warning.
+- Lines start on the frame their moment happens. Leave silence for close-ups and big
+  moments. No line may overlap another.
+- On-screen narrator text becomes a short echo of a spoken line (8 words max, a few per
+  film). The shadow's on-screen lines match what he says. The title card's two lines are
+  also spoken.
 
 ## Title card
 

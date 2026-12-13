@@ -139,11 +139,12 @@ export const shadowState = (f: number) => {
   return { opacity, scale, x, melt };
 };
 
+// On-screen narrator text: short echoes of the spoken narration (voiceover.json).
 export const NARRATOR = [
-  { text: "He couldn't fall asleep.", from: 95, to: 225 },
-  { text: "He wasn't even tired.", from: 420, to: 530 },
-  { text: "Extra hours. Every night.", from: T.montage + 6, to: T.montage + 150 },
-  { text: "Everything done. No one left.", from: T.night100 + 90, to: T.night100 + 300 },
+  { text: "Sleep never came.", from: 150, to: 218 },
+  { text: "He wasn't even tired.", from: 362, to: 440 },
+  { text: "Every night, a little more.", from: 1140, to: 1245 },
+  { text: "No one left to show.", from: 3385, to: 3470 },
 ];
 
 export const SHADOW_LINES = [
