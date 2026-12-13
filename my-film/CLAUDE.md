@@ -113,6 +113,8 @@ Keep both colours the same in every film.
   counter), `whoosh` (jumps, fast moves), `thud` (landings), `impact` (big hits with the
   flash), `drone` (the shadow's signature sound), `tick` (title card letters),
   `shimmer` (title card underline).
+  8-bit kit for pixel art: `8bit-jump`, `8bit-land`, `8bit-coin`, `8bit-hit`, `8bit-blip`,
+  `8bit-shadow`, `8bit-fanfare`. Film kit for old-cartoon looks: `projector` (loop).
 - Play them with `<Audio>` from `@remotion/media` inside a `<Sequence>` that starts on
   the exact frame of the action. Every visible action that would make a noise gets one.
 - The shadow always arrives with the `drone`. Background sounds (`hum`, `drone`) stay
@@ -143,6 +145,11 @@ Keep both colours the same in every film.
   `TitleCard.tsx`. Reuse and extend them instead of redrawing.
 - `src/films/test/TestFilm.tsx` is a 10-second example of all the rules working together.
   Its title card is shortened to 3.5 seconds because it is a test; real films use 12.
+- `src/films/styles/` holds the same 10-second test in five experimental animation
+  styles: pixel art, paper cut-out, chalkboard, neon and a 1930s cartoon. They share one
+  timeline (`story.ts`) and one soundtrack (`SoundTrack.tsx`, with sound kits per style).
+  The channel look above stays the default for real films unless we choose to switch to
+  one of these styles.
 
 ## Rendering
 

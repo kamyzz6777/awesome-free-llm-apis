@@ -152,3 +152,50 @@ writeWav("shimmer", make(1.0, (t) => {
   });
   return v;
 }));
+
+// ---------------------------------------------------------------------------
+// 8-bit kit (for pixel-art films): square waves and stepped noise, like old consoles.
+const square = (f, t) => (Math.sin(TAU * f * t) >= 0 ? 1 : -1);
+
+// Jump: square wave sliding up.
+writeWav("8bit-jump", make(0.22, (t) => square(220 + 900 * (t / 0.22), t) * 0.5 * env(t, 0.002, 0.12)));
+
+// Land: short low square bump with a noise crunch.
+writeWav("8bit-land", make(0.12, (t) => (square(90 - 200 * t, t) * 0.6 + (rand() > 0.5 ? 0.3 : -0.3)) * env(t, 0.001, 0.04)));
+
+// Coin: two quick high notes, for counts and the DAY counter.
+writeWav("8bit-coin", make(0.3, (t) => square(t < 0.07 ? 988 : 1319, t) * 0.4 * (t < 0.07 ? 1 : env(t - 0.07, 0.001, 0.09))));
+
+// Hit: crunchy stepped noise with a falling square, for the big landing.
+{
+  let held = 0;
+  writeWav("8bit-hit", make(0.5, (t, i) => {
+    if (i % 6 === 0) held = rand() * 2 - 1; // sample-and-hold makes the noise "8-bit"
+    return (held * 0.7 + square(120 * Math.exp(-t * 5) + 40, t) * 0.5) * env(t, 0.001, 0.15);
+  }));
+}
+
+// Blip: one tiny square note, for title letters.
+writeWav("8bit-blip", make(0.06, (t) => square(1760, t) * 0.35 * env(t, 0.001, 0.02)));
+
+// Shadow: slow descending minor arpeggio, low and ominous.
+writeWav("8bit-shadow", make(2.2, (t, i, len) => {
+  const notes = [220, 174.61, 146.83, 110];
+  const f = notes[Math.min(3, Math.floor(t / 0.28))];
+  return (square(f, t) * 0.25 + square(f / 2, t) * 0.25) * Math.min(1, (len - t) / 0.5);
+}));
+
+// Fanfare: rising arpeggio, for the title underline.
+writeWav("8bit-fanfare", make(0.9, (t) => {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  const k = Math.min(3, Math.floor(t / 0.09));
+  return square(notes[k], t) * 0.3 * (k < 3 ? 1 : env(t - 0.27, 0.001, 0.3));
+}));
+
+// ---------------------------------------------------------------------------
+// Film kit (for 1930s films): an old projector's mechanical clatter, 24 clicks a second.
+writeWav("projector", make(4, (t) => {
+  const phase = (t * 24) % 1;
+  const click = phase < 0.08 ? noise() * (1 - phase / 0.08) : 0;
+  return click * 0.6 + noise() * 0.06 + Math.sin(TAU * 48 * t) * 0.05;
+}));
