@@ -199,3 +199,46 @@ writeWav("projector", make(4, (t) => {
   const click = phase < 0.08 ? noise() * (1 - phase / 0.08) : 0;
   return click * 0.6 + noise() * 0.06 + Math.sin(TAU * 48 * t) * 0.05;
 }));
+
+// ---------------------------------------------------------------------------
+// Chalk-channel sounds.
+
+// Phone buzz: three short vibration pulses (a low tone switched on and off).
+writeWav("buzz", make(0.62, (t) => {
+  const on = (t % 0.2) < 0.13 ? 1 : 0;
+  return on * (Math.sin(TAU * 155 * t) * 0.7 + Math.sin(TAU * 310 * t) * 0.3) * (0.8 + 0.2 * Math.sin(TAU * 31 * t));
+}));
+
+// Chalk: a short scratchy stroke on a board, for tally marks.
+{
+  let amp = 0;
+  const raw = make(0.2, (t, i) => {
+    if (i % 180 === 0) amp = 0.4 + rand() * 0.6; // rough, jittery pressure
+    return noise() * amp * Math.sin(Math.PI * (t / 0.2));
+  });
+  const hi = lowpass(raw, () => 4200);
+  const lo = lowpass(raw, () => 900);
+  writeWav("chalk", hi.map((v, i) => v - lo[i]));
+}
+
+// Pluck: a plucked guitar string (Karplus-Strong: a burst of noise in a short feedback loop).
+{
+  const f0 = 196;
+  const period = Math.round(RATE / f0);
+  const buf = new Float32Array(period).map(() => noise());
+  let idx = 0;
+  writeWav("pluck", make(1.4, () => {
+    const a = buf[idx];
+    const b = buf[(idx + 1) % period];
+    buf[idx] = 0.996 * 0.5 * (a + b);
+    idx = (idx + 1) % period;
+    return a;
+  }));
+}
+
+// Page: a soft paper swish for turning pages.
+{
+  const len = 0.22;
+  const raw = make(len, (t) => noise() * Math.sin(Math.PI * (t / len)) ** 3);
+  writeWav("page", lowpass(raw, (t) => 1500 + 3000 * (t / len)));
+}

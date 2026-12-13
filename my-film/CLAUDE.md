@@ -5,8 +5,8 @@ in **chalk on a blackboard**. These rules apply to every story, whatever it is a
 The reference screenshots we started from set the general mood only: never copy their
 characters, designs or titles. Everything here is our own design.
 
-The reference version of this look is `src/films/styles/ChalkStyle.tsx`. When in doubt,
-match it.
+The chalk kit is `src/components/chalk/chalk.tsx`, and `src/films/rest/` is the first real
+film made with it. When in doubt, match them.
 
 ## Format
 
@@ -30,7 +30,7 @@ match it.
 ## Chalk technique
 
 - Everything is chalk: grainy, slightly broken strokes with rough edges. Use the
-  `chalk` SVG filter from `ChalkStyle.tsx` (turbulence that roughens the edges, plus a
+  `chalk` SVG filter from the chalk kit (`ChalkDefs`) (turbulence that roughens the edges, plus a
   noise mask that eats small holes in the strokes) on every drawing and every text.
 - The chalk "boils": change the filter's noise seed every 3 frames, and redraw outlines
   with small random offsets every 3 frames, as if each moment were redrawn by hand.
@@ -135,8 +135,9 @@ none is required.
 - Library: `switch` (light switches, buttons), `hum` (lamp buzz), `pop` (counters,
   pop-up numbers), `whoosh` (jumps, fast moves), `thud` (landings, things set down),
   `impact` (big moments, with the flash), `drone` (the shadow's signature sound),
-  `tick` (title letters), `shimmer` (title underline). Add chalk-flavoured sounds (chalk
-  scratches, taps, eraser swipes) as recipes when a story needs them.
+  `tick` (clocks), `shimmer` (title underline, warm moments), `chalk` (a chalk scratch:
+  tally marks and title letters), `buzz` (phone vibrating), `pluck` (guitar string),
+  `page` (turning pages). Add new recipes (taps, eraser swipes...) when a story needs them.
 - Play each sound with `<Audio>` from `@remotion/media` inside a `<Sequence>` that starts
   on the exact frame of its action. Every visible action that would make a noise gets one.
 - Background sounds (`hum`, `drone`) stay quiet (volume 0.1 to 0.4) and fade in and out.
@@ -147,26 +148,36 @@ none is required.
 
 - The last 12 seconds of every film (360 frames).
 - A clean board. The film's one word is written on in big white Cabin Sketch chalk
-  letters, letter by letter, each with a `tick`.
+  letters, letter by letter, each with a `chalk` scratch.
 - A wavy violet chalk underline draws in under the word, with the `shimmer`.
 - Then one line of white chalk text, then one short line of violet chalk text.
 - Then the board fades to black.
+
+## Thumbnails
+
+- Three per film, 1280x720 PNG, as `<Still>` compositions in `src/films/<film>/Thumbnails.tsx`,
+  drawn with the same chalk kit as the film (same hero, shadow, board, light).
+- 3 words of text at most, in big Cabin Sketch chalk, one word picked out in orange or violet.
+- One clear idea each: a big readable face with a strong eyebrow emotion, the shadow when it
+  matters, one light source. No letterbox bars. Render with `npx remotion still`.
 
 ## Project structure
 
 - Each film is its own composition in `src/Root.tsx`, with its own folder in
   `src/films/<film-name>/`.
-- The chalk look lives in `src/films/styles/ChalkStyle.tsx` (filter, board, lamp with
-  rays, character, shadow, counter with tallies, title card), on top of the shared
-  engine in `VectorFilm.tsx`, the story timeline in `story.ts` and the sounds in
-  `SoundTrack.tsx`. For the first real film, move the reusable chalk pieces into
-  `src/components/chalk/` so every film shares them.
+- The chalk kit, `src/components/chalk/chalk.tsx`, has everything a film needs: the filters
+  (`ChalkDefs`), `Board`, `Letterbox`, hand-drawn shape helpers (`poly`, `rect`, `line`,
+  `stroke`), `Light`, `Hero` (with headlamp and held objects), `ChalkShadow`, `Narrator`,
+  `ShadowSays`, `Counter` with tallies, `PopUp`, `ChalkTitle`, and the sound helpers
+  `Sfx` and `Bed`. Reuse and extend it; never redraw these pieces inside a film.
+- Each film keeps all its timings in one `timeline.ts` (see `src/films/rest/timeline.ts`)
+  and its drawing and sound in the film file.
 - The character and shadow always use the one shared body in `src/components/Body.tsx`,
   so they look identical in every film.
 - Older experiments are kept for reference only and are not the channel look:
   `src/films/test/` with `src/components/Scene.tsx`, `Characters.tsx` and
-  `TitleCard.tsx` (the first dark look), and the pixel, paper, neon and 1930s versions
-  in `src/films/styles/`. Their 8-bit and projector sounds are not used in chalk films.
+  `TitleCard.tsx` (the first dark look), and the pixel, paper, chalk, neon and 1930s
+  style tests in `src/films/styles/`. Their 8-bit and projector sounds are not used in chalk films.
 
 ## Rendering
 
